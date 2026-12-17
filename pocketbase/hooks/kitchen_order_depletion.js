@@ -9,7 +9,7 @@ onRecordAfterUpdateSuccess((e) => {
 
   const items = JSON.parse(record.getString('items') || '[]')
   const restaurantId = record.getString('user_id')
-  const orderId = record.getId()
+  const orderId = record.id
 
   let deducted = false
   for (const item of items) {
