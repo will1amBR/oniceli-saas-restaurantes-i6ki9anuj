@@ -7,7 +7,7 @@ import { LandingCTA } from '@/components/landing-cta'
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-white dark:bg-background overflow-x-hidden">
+    <div className="min-h-dvh bg-white dark:bg-background overflow-x-hidden">
       <LandingHeader />
       <LandingHero />
       <LandingFeatures />

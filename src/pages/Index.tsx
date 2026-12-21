@@ -55,6 +55,7 @@ import { ErrorState } from '@/components/error-state'
 import { StatusBadge } from '@/components/status-badge'
 import { RestaurantAbcCurve } from '@/components/restaurant-abc-curve'
 import { WastePanel } from '@/components/waste-panel'
+import { OwnerStockVisibilityPanel } from '@/components/owner-stock-visibility'
 
 const BRAND_COLORS = {
   emerald: '#059669',
@@ -689,6 +690,9 @@ export default function Index() {
 
       {/* Waste / Divergences Management (Owner view) */}
       <WastePanel />
+
+      {/* Stock visibility: theoretical vs real vs suggested reorder (Owner view) */}
+      <OwnerStockVisibilityPanel />
     </div>
   )
 }

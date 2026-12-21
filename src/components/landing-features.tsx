@@ -1,67 +1,72 @@
-import { Package, Calculator, Truck, Brain, Trash2, BarChart3 } from 'lucide-react'
-import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Package, BrainCircuit, BarChart3, Smartphone, Truck, UtensilsCrossed } from 'lucide-react'
 
 const features = [
   {
-    title: 'Gestão de Estoque Real-time',
-    desc: 'Controle por local de armazenamento com alertas automáticos de reposição e validade em tempo real.',
     icon: Package,
+    title: 'Estoque que se baixa sozinho',
+    description:
+      'Cada pedido no salão, no bar ou no cardápio digital dá baixa dos insumos pela ficha técnica — em ml, gramas e unidades. Sem lançamento manual.',
   },
   {
-    title: 'Ficha Técnica Automatizada',
-    desc: 'Crie receitas vinculadas ao estoque. O custo do prato é recalculado automaticamente quando o preço de um ingrediente muda.',
-    icon: Calculator,
+    icon: BrainCircuit,
+    title: 'IA de recompra',
+    description:
+      'A IA aprende o consumo real do dia a dia e sugere exatamente o que e quanto comprar, antes de faltar. Pedidos de compra gerados em um clique.',
   },
   {
-    title: 'Painel do Fornecedor',
-    desc: 'Marketplace integrado. Crie pedidos, acompanhe entregas e gerencie relacionamentos com todos os seus fornecedores.',
-    icon: Truck,
-  },
-  {
-    title: 'Previsão de Demanda com IA',
-    desc: 'Antecipe a demanda e receba sugestões de compra inteligentes baseadas em histórico de vendas e sazonalidade.',
-    icon: Brain,
-  },
-  {
-    title: 'Controle de Desperdício',
-    desc: 'Registre perdas, acompanhe validades e receba sugestões de promoção para ingredientes próximos ao vencimento.',
-    icon: Trash2,
-  },
-  {
-    title: 'Relatórios Financeiros',
-    desc: 'CMV por prato, margem de lucro e indicadores operacionais em tempo real para decisões assertivas.',
     icon: BarChart3,
+    title: 'Curva ABC e margem real',
+    description:
+      'Descubra o que realmente dá lucro: ABC de vendas, custo por prato, teórico vs real e desperdício — tudo em um painel simples.',
+  },
+  {
+    icon: Smartphone,
+    title: 'Cardápio digital que vende',
+    description:
+      'Cardápio com QR Code, pedidos diretos para a cozinha e integração com salão e bar. O cliente pede, o sistema cuida do resto.',
+  },
+  {
+    icon: Truck,
+    title: 'Compras e fornecedores',
+    description:
+      'Histórico de pedidos, lead time por fornecedor, lotes coletivos entre restaurantes e recompra disparada ao BPO ou direto ao fornecedor.',
+  },
+  {
+    icon: UtensilsCrossed,
+    title: 'Ficha técnica que trava o custo',
+    description:
+      'Cada prato e bebida com sua receita, rendimento e custo atualizado. Preço de venda calculado com a margem que você quer.',
   },
 ]
 
 export function LandingFeatures() {
   return (
-    <section id="funcionalidades" className="py-20 bg-white dark:bg-background">
-      <div className="container mx-auto px-4 max-w-6xl">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-            Recursos que transformam sua operação
+    <section id="recursos" className="py-20 lg:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            Tudo que o seu restaurante precisa, em um só lugar
           </h2>
-          <p className="text-muted-foreground mt-3 max-w-2xl mx-auto">
-            Da compra do ingrediente ao prato final, tudo conectado por inteligência artificial.
+          <p className="mt-4 text-lg text-muted-foreground">
+            Do pedido ao fornecedor, a Oniceli conecta cada etapa — com IA trabalhando por você nos
+            bastidores.
           </p>
         </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f) => (
-            <Card
-              key={f.title}
-              className="hover:shadow-lg hover:border-emerald-500/50 transition-all duration-300"
+
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map((feature) => (
+            <div
+              key={feature.title}
+              className="group rounded-2xl border border-border/60 bg-card p-6 shadow-sm transition-shadow hover:shadow-md"
             >
-              <CardHeader>
-                <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mb-2">
-                  <f.icon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                </div>
-                <CardTitle className="text-lg text-emerald-600 dark:text-emerald-400">
-                  {f.title}
-                </CardTitle>
-                <CardDescription className="text-sm leading-relaxed">{f.desc}</CardDescription>
-              </CardHeader>
-            </Card>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 transition-colors group-hover:bg-emerald-600 group-hover:text-white dark:bg-emerald-950 dark:text-emerald-300">
+                <feature.icon className="h-5.5 w-5.5" aria-hidden />
+              </div>
+              <h3 className="mt-4 text-base font-bold text-foreground">{feature.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {feature.description}
+              </p>
+            </div>
           ))}
         </div>
       </div>

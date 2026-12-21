@@ -1,131 +1,128 @@
-import { Link } from 'react-router-dom'
-import { Check } from 'lucide-react'
+import { Check, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
 
 const plans = [
   {
-    name: 'Lite',
-    priceRange: 'R$ 290 - R$ 450',
+    name: 'Plano Lite',
+    audience: 'Dark Kitchens e Pequenos Restaurantes',
+    priceLabel: 'R$ 290 – 450',
     period: '/mês',
-    description: 'Dark Kitchens e Pequenos Restaurantes.',
-    target: 'Dark Kitchens e Pequenos Restaurantes',
+    highlight: false,
     features: [
-      'Gestão de estoque (até 200 itens)',
-      '1 restaurante',
-      'Alertas de validade',
-      'Controle de desperdício',
-      '2 usuários',
+      'Baixa de estoque automática por pedido',
+      'Ficha técnica e ficha de preparo',
+      'Cardápio digital com QR Code',
+      'KDS para cozinha e bar',
+      'Fechamento diário de consumo',
     ],
-    highlighted: false,
-    cta: 'Começar com Lite',
-    link: '/onboarding?role=restaurant',
+    cta: 'Começar agora',
   },
   {
-    name: 'Pro',
-    priceRange: 'R$ 600 - R$ 950',
+    name: 'Plano Pro',
+    audience: 'Restaurantes com faturamento de 100 mil +',
+    priceLabel: 'R$ 600 – 950',
     period: '/mês',
-    description: 'Restaurantes com Faturamento acima de 100 mil.',
-    target: 'Restaurantes com Faturamento acima de 100 mil',
+    highlight: true,
+    badge: 'Mais escolhido',
     features: [
-      'Estoque ilimitado',
-      'Fichas técnicas automatizadas',
-      'Pedidos a fornecedores',
-      'Insights com IA',
-      'Relatórios financeiros',
-      'Até 10 usuários',
+      'Tudo do Plano Lite',
+      'IA de previsão de consumo e recompra automática',
+      'Curva ABC de vendas e insumos',
+      'Gestão de desperdício e divergências',
+      'Painel BPO e recompra multi-restaurante',
+      'Relatórios financeiros com IA',
     ],
-    highlighted: true,
-    cta: 'Testar Pro',
-    link: '/onboarding?role=restaurant',
+    cta: 'Começar agora',
   },
   {
     name: 'Enterprise',
-    priceRange: 'R$ 2.000+',
+    audience: 'Redes e operações multi-unidade',
+    priceLabel: 'R$ 2.000+',
     period: '/mês',
-    description: 'Redes, franquias e operações de alta escala.',
-    target: 'Redes e Grandes Operações',
+    highlight: false,
     features: [
-      'Multi-loja e multi-usuário',
-      'Gestão de múltiplas unidades',
-      'API de integração',
-      'Assistente de IA dedicado',
-      'Suporte prioritário 24/7',
-      'Usuários ilimitados',
+      'Tudo do Plano Pro',
+      'Multi-unidades consolidado em um painel',
+      'BPO de compras dedicado',
+      'Integrações sob medida e API',
+      'Gerente de conta e SLA prioritário',
     ],
-    highlighted: false,
-    cta: 'Falar com Vendas',
-    link: '/onboarding?role=restaurant',
+    cta: 'Falar com vendas',
   },
 ]
 
 export function LandingPlans() {
   return (
-    <section id="planos" className="py-20 bg-white dark:bg-background">
-      <div className="container mx-auto px-4 max-w-6xl">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-            Planos para cada etapa do seu negócio
+    <section id="planos" className="bg-muted/30 py-20 lg:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            Planos para cada porte de operação
           </h2>
-          <p className="text-muted-foreground mt-3 max-w-2xl mx-auto">
-            Comece grátis e evolua conforme sua operação cresce. Sem fidelidade, cancele quando
-            quiser.
+          <p className="mt-4 text-lg text-muted-foreground">
+            Do início enxuto à rede completa. Escolha o plano e comece hoje a reduzir desperdício e
+            aumentar margem.
           </p>
         </div>
-        <div className="grid gap-6 md:grid-cols-3">
+
+        <div className="mt-14 grid gap-8 lg:grid-cols-3">
           {plans.map((plan) => (
-            <Card
+            <div
               key={plan.name}
-              className={cn(
-                'relative flex flex-col transition-all duration-300',
-                plan.highlighted
-                  ? 'border-emerald-500 shadow-lg md:scale-105'
-                  : 'hover:shadow-md hover:border-emerald-300',
-              )}
+              className={`relative flex flex-col rounded-3xl border p-8 ${
+                plan.highlight
+                  ? 'border-emerald-500 bg-card shadow-2xl shadow-emerald-900/10 lg:-my-4 lg:py-12'
+                  : 'border-border/60 bg-card shadow-sm'
+              }`}
             >
-              {plan.highlighted && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="rounded-full bg-emerald-600 px-4 py-1 text-xs font-semibold text-white">
-                    Mais Popular
-                  </span>
-                </div>
-              )}
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xl">{plan.name}</CardTitle>
-                <CardDescription className="min-h-[40px]">{plan.description}</CardDescription>
-                <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 mt-1">
-                  {plan.target}
+              {plan.badge && (
+                <span className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-emerald-600 px-4 py-1 text-xs font-bold text-white">
+                  <Sparkles className="h-3 w-3" aria-hidden />
+                  {plan.badge}
                 </span>
-              </CardHeader>
-              <CardContent className="flex-1 flex flex-col">
-                <div className="mb-4">
-                  <span className="text-3xl font-bold tracking-tight">{plan.priceRange}</span>
-                  <span className="text-muted-foreground">{plan.period}</span>
-                </div>
-                <ul className="space-y-2 mb-6 flex-1">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2 text-sm">
-                      <Check className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
-                      <span className="text-muted-foreground">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button
-                  asChild
-                  variant={plan.highlighted ? 'default' : 'outline'}
-                  className={
-                    plan.highlighted
-                      ? 'w-full bg-emerald-600 hover:bg-emerald-700'
-                      : 'w-full border-emerald-600 text-emerald-600 hover:bg-emerald-50'
-                  }
+              )}
+              <h3 className="text-xl font-bold text-foreground">{plan.name}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{plan.audience}</p>
+              <p className="mt-6">
+                <span className="text-4xl font-extrabold tracking-tight text-foreground">
+                  {plan.priceLabel}
+                </span>
+                <span className="ml-1 text-sm font-medium text-muted-foreground">
+                  {plan.period}
+                </span>
+              </p>
+              <ul className="mt-8 flex-1 space-y-3">
+                {plan.features.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2.5 text-sm text-foreground">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                size="lg"
+                className={`mt-8 w-full ${
+                  plan.highlight
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    : 'bg-foreground text-background hover:bg-foreground/90'
+                }`}
+                asChild
+              >
+                <a
+                  href="https://wa.me/5500000000000?text=Ol%C3%A1!%20Tenho%20interesse%20no%20Oniceli"
+                  target="_blank"
+                  rel="noreferrer"
                 >
-                  <Link to={plan.link}>{plan.cta}</Link>
-                </Button>
-              </CardContent>
-            </Card>
+                  {plan.cta}
+                </a>
+              </Button>
+            </div>
           ))}
         </div>
+
+        <p className="mt-10 text-center text-xs text-muted-foreground">
+          Valores mensais conforme o porte da operação. Sem fidelidade — cancele quando quiser.
+        </p>
       </div>
     </section>
   )

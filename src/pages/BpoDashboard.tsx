@@ -20,6 +20,7 @@ import {
   ChevronRight,
   ShieldCheck,
   ShoppingBag,
+  ShoppingCart,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -50,6 +51,7 @@ import {
   getBpoStockAlerts,
   triggerBpoReorderAlert,
   createBpoClient,
+  createPurchaseOrdersFromSuggestions,
   type BpoClient,
   type BpoReorderAlertItem,
 } from '@/services/bpo'
@@ -74,6 +76,45 @@ export default function BpoDashboard() {
   )
   const [dispatchNotes, setDispatchNotes] = useState('')
   const [dispatching, setDispatching] = useState(false)
+
+  // Geração de pedido de compra a partir da sugestão de recompra
+  const [creatingOrderId, setCreatingOrderId] = useState<string | null>(null)
+  const [creatingBulkOrder, setCreatingBulkOrder] = useState(false)
+
+  const handleCreatePurchaseOrder = async (target?: BpoReorderAlertItem) => {
+    const list = target ? [target] : alerts
+    if (list.length === 0) return
+    try {
+      if (target) setCreatingOrderId(target.id)
+      else setCreatingBulkOrder(true)
+      const created = await createPurchaseOrdersFromSuggestions(list)
+      if (created.length === 0) {
+        toast({
+          title: 'Nenhum pedido gerado',
+          description:
+            'Os itens sugeridos não têm fornecedor vinculado. Vincule um fornecedor ao insumo no estoque.',
+          variant: 'destructive',
+        })
+        return
+      }
+      toast({
+        title: 'Pedido(s) de compra gerado(s)!',
+        description: created
+          .map((c) => `${c.supplierName}: ${c.itemCount} item(ns) — R$ ${c.total.toFixed(2)}`)
+          .join(' | '),
+      })
+      await loadData()
+    } catch (err: any) {
+      toast({
+        title: 'Erro ao gerar pedido',
+        description: err?.message || 'Não foi possível criar o pedido de compra.',
+        variant: 'destructive',
+      })
+    } finally {
+      setCreatingOrderId(null)
+      setCreatingBulkOrder(false)
+    }
+  }
 
   // Modal de Adicionar Novo Restaurante Cliente
   const [showAddClient, setShowAddClient] = useState(false)
@@ -376,14 +417,26 @@ export default function BpoDashboard() {
                     o lead time de entrega exige reposição.
                   </CardDescription>
                 </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={loadData}
-                  className="text-xs self-start sm:self-auto"
-                >
-                  Atualizar Varredura
-                </Button>
+                <div className="flex gap-2 self-start sm:self-auto">
+                  {alerts.length > 0 && (
+                    <Button
+                      size="sm"
+                      onClick={() => handleCreatePurchaseOrder()}
+                      disabled={creatingBulkOrder}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold"
+                    >
+                      {creatingBulkOrder ? (
+                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <ShoppingCart className="mr-1.5 h-3.5 w-3.5" />
+                      )}
+                      Gerar Pedidos de Compra ({alerts.length} itens)
+                    </Button>
+                  )}
+                  <Button size="sm" variant="outline" onClick={loadData} className="text-xs">
+                    Atualizar Varredura
+                  </Button>
+                </div>
               </div>
             </CardHeader>
             <CardContent className="pt-4">
@@ -440,6 +493,26 @@ export default function BpoDashboard() {
                           <span>
                             <strong>Lead Time:</strong> {alt.leadTime || 2} dias
                           </span>
+                          <span>
+                            <strong>Consumo médio real:</strong>{' '}
+                            {alt.avgDailyConsumption != null
+                              ? `${alt.avgDailyConsumption.toFixed(2)} ${alt.unit}/dia`
+                              : 'sem histórico'}
+                          </span>
+                          {alt.suggestedQuantity != null && alt.suggestedQuantity > 0 && (
+                            <span>
+                              <strong>Recompra sugerida:</strong>{' '}
+                              <span className="font-bold text-emerald-700">
+                                {alt.suggestedQuantity} {alt.unit}
+                              </span>
+                              {alt.coverageDays != null && isFinite(alt.coverageDays) && (
+                                <span className="text-muted-foreground">
+                                  {' '}
+                                  (cobertura: {alt.coverageDays} dias)
+                                </span>
+                              )}
+                            </span>
+                          )}
                           {alt.restaurantPhone && (
                             <span>
                               <strong>Tel/WhatsApp:</strong> {alt.restaurantPhone}
@@ -449,6 +522,19 @@ export default function BpoDashboard() {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <Button
+                          size="sm"
+                          onClick={() => handleCreatePurchaseOrder(alt)}
+                          disabled={creatingOrderId === alt.id}
+                          className="bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold"
+                        >
+                          {creatingOrderId === alt.id ? (
+                            <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <ShoppingCart className="mr-1.5 h-3.5 w-3.5" />
+                          )}
+                          Gerar Pedido
+                        </Button>
                         <Button
                           size="sm"
                           onClick={() => handleOpenDispatch(alt)}
