@@ -24,7 +24,7 @@ onRecordAfterCreateSuccess((e) => {
   }
 
   var restaurantId = sale.getString('user_id')
-  var dedupeKey = sourceOrderId || 'sale:' + sale.getId()
+  var dedupeKey = sourceOrderId || 'sale:' + sale.id
 
   var res = oniceliDepletionLib.deductStockForOrderItem(
     menuItem,
