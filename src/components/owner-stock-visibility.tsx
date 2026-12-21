@@ -49,7 +49,7 @@ export function OwnerStockVisibilityPanel() {
   const { toast } = useToast()
   const [inventory, setInventory] = useState<InventoryItem[]>([])
   const [consumptions, setConsumptions] = useState<DailyConsumptionRecord[]>([])
-  const [wastes, setWastes] = useState<{ inventory_id: string; quantity: number }[]>([])
+  const [wastes, setWastes] = useState<{ item_id: string; quantity: number }[]>([])
   const [loading, setLoading] = useState(true)
   const [creatingOrder, setCreatingOrder] = useState<string | null>(null)
 
@@ -68,8 +68,8 @@ export function OwnerStockVisibilityPanel() {
       setConsumptions(dcs)
       setWastes(
         wls
-          .filter((w) => w.inventory_id)
-          .map((w) => ({ inventory_id: w.inventory_id, quantity: Number(w.quantity) || 0 })),
+          .filter((w) => w.item_id)
+          .map((w) => ({ item_id: w.item_id, quantity: Number(w.quantity) || 0 })),
       )
     } finally {
       setLoading(false)
@@ -108,7 +108,7 @@ export function OwnerStockVisibilityPanel() {
         })
       })
     wastes.forEach((w) => {
-      consumedByItem.set(w.inventory_id, (consumedByItem.get(w.inventory_id) || 0) + w.quantity)
+      consumedByItem.set(w.item_id, (consumedByItem.get(w.item_id) || 0) + w.quantity)
     })
 
     return inventory
