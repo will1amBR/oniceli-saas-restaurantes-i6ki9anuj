@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import {
   UtensilsCrossed,
   Plus,
@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   BellRing,
   RotateCcw,
+  CalendarClock,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -30,6 +31,8 @@ import { ErrorState } from '@/components/error-state'
 import { TableSkeleton } from '@/components/loading-skeletons'
 import { KitchenMetricsBar } from '@/components/kitchen-metrics-bar'
 import { useKitchenMetrics } from '@/hooks/use-kitchen-metrics'
+import { getInventory, type InventoryItem } from '@/services/inventory'
+import { computeChefSuggestions } from '@/services/expiring-suggestions'
 
 export default function WaiterDashboard() {
   const { toast } = useToast()
@@ -41,6 +44,7 @@ export default function WaiterDashboard() {
   const [submitting, setSubmitting] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
+  const [inventory, setInventory] = useState<InventoryItem[]>([])
 
   // Live orders for calculations and tables
   const [allKitchenOrders, setAllKitchenOrders] = useState<KitchenOrder[]>([])
@@ -52,11 +56,13 @@ export default function WaiterDashboard() {
   const loadData = async () => {
     try {
       setLoading(true)
-      const [items, kOrders, bOrders] = await Promise.all([
+      const [items, kOrders, bOrders, inv] = await Promise.all([
         getMenuItems(),
         getKitchenOrders(),
         getBarOrders(),
+        getInventory().catch(() => []),
       ])
+      setInventory(inv)
       setMenuItems(items.filter((i) => i.active !== false))
       setAllKitchenOrders(kOrders)
       setActiveKitchenOrders(kOrders.filter((o) => o.status !== 'delivered'))
@@ -75,6 +81,17 @@ export default function WaiterDashboard() {
   useRealtime('menu_items', () => loadData())
   useRealtime('kitchen_orders', () => loadData())
   useRealtime('bar_orders', () => loadData())
+  useRealtime('inventory', () =>
+    getInventory()
+      .then(setInventory)
+      .catch(() => {}),
+  )
+
+  // "Sugestão do chef": pratos com ingrediente perto do vencimento (inventory.expiry_date)
+  const chefSuggestions = useMemo(
+    () => computeChefSuggestions(menuItems, inventory),
+    [menuItems, inventory],
+  )
 
   const isBeverage = (item: MenuItem) => {
     const cat = (item.category || '').toLowerCase()
@@ -342,6 +359,64 @@ export default function WaiterDashboard() {
 
       {/* Real-time Kitchen Status Panel for Waiters (Tempo médio + Fila + Semáforo) */}
       <KitchenMetricsBar metrics={kitchenMetrics} compact={true} />
+
+      {/* Sugestão do chef: pratos com ingrediente perto de vencer */}
+      {chefSuggestions.length > 0 && (
+        <div
+          className="bg-amber-50 dark:bg-amber-950/30 border-2 border-amber-400/60 rounded-2xl p-3.5 shadow-2xs"
+          role="region"
+          aria-label="Sugestão do chef: pratos com ingrediente próximo do vencimento"
+        >
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <h4 className="text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+              <ChefHat className="h-4 w-4" />
+              Sugestão do chef — venda antes que estrague
+            </h4>
+            <span className="text-[11px] text-amber-700/80 dark:text-amber-400/80 font-medium hidden sm:block">
+              Ingrediente perto do vencimento
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            {chefSuggestions.map((s) => {
+              const inCart = cart.find((c) => c.item.id === s.menuItem.id)
+              const urgent = s.daysUntilExpiry <= 1
+              return (
+                <div
+                  key={s.menuItem.id}
+                  className={`shrink-0 w-[240px] p-3 rounded-xl border-2 bg-card flex flex-col gap-1.5 ${
+                    urgent ? 'border-rose-400' : 'border-amber-400/70'
+                  }`}
+                >
+                  <p className="font-black text-sm leading-tight truncate">{s.menuItem.name}</p>
+                  <p
+                    className={`text-[11px] font-bold flex items-center gap-1 ${
+                      urgent
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : 'text-amber-700 dark:text-amber-400'
+                    }`}
+                  >
+                    <CalendarClock className="h-3.5 w-3.5 shrink-0" />
+                    {s.reason}
+                  </p>
+                  <p className="font-mono font-black text-sm text-purple-700 dark:text-purple-300">
+                    R$ {(s.menuItem.price || 0).toFixed(2).replace('.', ',')}
+                  </p>
+                  <Button
+                    size="sm"
+                    className="h-9 rounded-xl text-xs font-black gap-1.5 bg-amber-600 hover:bg-amber-700 text-white w-full active:scale-95"
+                    onClick={() => addToCart(s.menuItem)}
+                    aria-label={`Adicionar ${s.menuItem.name} à comanda da mesa ${tableNumber}`}
+                  >
+                    <Plus className="h-4 w-4" />
+                    {inCart ? `Na comanda (${inCart.quantity}x) +1` : 'Adicionar à comanda'}
+                  </Button>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Live Table Orders Tracker Alert for Waiter */}
       {activeKitchenOrders.length > 0 && (

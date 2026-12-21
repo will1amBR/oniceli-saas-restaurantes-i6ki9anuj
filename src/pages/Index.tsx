@@ -55,7 +55,9 @@ import { ErrorState } from '@/components/error-state'
 import { StatusBadge } from '@/components/status-badge'
 import { RestaurantAbcCurve } from '@/components/restaurant-abc-curve'
 import { WastePanel } from '@/components/waste-panel'
+import { WastePeriodReport } from '@/components/waste-period-report'
 import { OwnerStockVisibilityPanel } from '@/components/owner-stock-visibility'
+import { getWasteLogs, type WasteLog } from '@/services/waste-logs'
 
 const BRAND_COLORS = {
   emerald: '#059669',
@@ -78,6 +80,8 @@ export default function Index() {
   const [barOrders, setBarOrders] = useState<BarOrder[]>([])
   const [menuItems, setMenuItems] = useState<MenuItem[]>([])
   const [inventory, setInventory] = useState<InventoryItem[]>([])
+  const [wasteLogs, setWasteLogs] = useState<WasteLog[]>([])
+  const [wasteLoading, setWasteLoading] = useState(true)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
 
@@ -105,13 +109,29 @@ export default function Index() {
     }
   }
 
+  // Relatório de desperdício: busca separada para não derrubar o dashboard
+  // inteiro se waste_logs falhar, e com estado de loading próprio.
+  const loadWasteLogs = async () => {
+    try {
+      setWasteLoading(true)
+      setWasteLogs(await getWasteLogs())
+    } catch {
+      setWasteLogs([])
+    } finally {
+      setWasteLoading(false)
+    }
+  }
+
   useEffect(() => {
     loadAllData()
+    loadWasteLogs()
   }, [])
 
   useRealtime('sales', () => loadAllData())
   useRealtime('kitchen_orders', () => loadAllData())
   useRealtime('bar_orders', () => loadAllData())
+  useRealtime('waste_logs', () => loadWasteLogs())
+  useRealtime('daily_consumptions', () => loadWasteLogs())
 
   // Calculations based on period
   const filteredSales = useMemo(() => {
@@ -690,6 +710,7 @@ export default function Index() {
 
       {/* Waste / Divergences Management (Owner view) */}
       <WastePanel />
+      <WastePeriodReport wasteLogs={wasteLogs} inventory={inventory} loading={wasteLoading} />
 
       {/* Stock visibility: theoretical vs real vs suggested reorder (Owner view) */}
       <OwnerStockVisibilityPanel />
