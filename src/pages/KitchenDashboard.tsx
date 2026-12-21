@@ -32,6 +32,7 @@ import { KitchenMetricsBar } from '@/components/kitchen-metrics-bar'
 import { KitchenKanbanColumn, KitchenKanbanCard } from '@/components/kitchen-kanban'
 import { useKitchenMetrics } from '@/hooks/use-kitchen-metrics'
 import { DailyConsumptionClosing } from '@/components/daily-consumption-closing'
+import { parsePbDate } from '@/lib/time'
 
 export default function KitchenDashboard() {
   const { toast } = useToast()
@@ -155,8 +156,8 @@ export default function KitchenDashboard() {
 
   // FIFO strict ordering: compare created timestamp ascending (oldest order first)
   const fifoSort = (a: KitchenOrder, b: KitchenOrder) => {
-    const timeA = a.created ? new Date(a.created).getTime() : 0
-    const timeB = b.created ? new Date(b.created).getTime() : 0
+    const timeA = parsePbDate(a.created)?.getTime() ?? 0
+    const timeB = parsePbDate(b.created)?.getTime() ?? 0
     return timeA - timeB
   }
 
@@ -319,8 +320,8 @@ export default function KitchenDashboard() {
         </Card>
       ) : viewMode === 'kanban' ? (
         /* Tablet & Desktop Optimized Kanban Board with 4 Columns and Touch-Snap */
-        <div className="w-full overflow-x-auto pb-6 pt-1 snap-x snap-mandatory touch-pan-x no-scrollbar -mx-2 px-2 sm:mx-0 sm:px-0">
-          <div className="flex gap-4 min-w-full lg:min-w-0 items-start">
+        <div className="w-full overflow-x-auto pb-6 pt-1 snap-x snap-proximity touch-pan-x no-scrollbar -mx-2 px-2 sm:mx-0 sm:px-0">
+          <div className="flex gap-4 items-start w-max lg:w-full">
             {/* Column 1: Pendentes / Triagem */}
             <KitchenKanbanColumn
               id="pending"

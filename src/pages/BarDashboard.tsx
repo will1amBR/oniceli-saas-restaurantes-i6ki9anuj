@@ -41,6 +41,8 @@ import { OrderCardSkeleton } from '@/components/loading-skeletons'
 import { ErrorState } from '@/components/error-state'
 import { StatusBadge } from '@/components/status-badge'
 import { DoseReportPanel } from '@/components/dose-report-panel'
+import { elapsedMinutes, formatDuration, parsePbDate } from '@/lib/time'
+import { useNowTick } from '@/hooks/use-now-tick'
 
 // Bar Kanban Card Component optimized for touch tablets
 interface BarKanbanCardProps {
@@ -61,36 +63,43 @@ function BarKanbanCard({
   onDragEnd,
   isDragging = false,
 }: BarKanbanCardProps) {
-  let itemsList: BarOrderItem[] = []
-  if (Array.isArray(order.items)) {
-    itemsList = order.items
-  } else if (typeof order.items === 'string') {
-    try {
-      itemsList = JSON.parse(order.items || '[]')
-    } catch {
-      itemsList = []
+  // Agrupamento de itens idênticos (mesmo nome + mesma observação)
+  const groupedItems = React.useMemo(() => {
+    let rawItems: BarOrderItem[] = []
+    if (Array.isArray(order.items)) {
+      rawItems = order.items
+    } else if (typeof order.items === 'string') {
+      try {
+        rawItems = JSON.parse(order.items || '[]')
+      } catch {
+        rawItems = []
+      }
     }
-  }
+    const map = new Map<string, { name: string; quantity: number; notes?: string }>()
+    for (const it of rawItems) {
+      const key = `${(it.name || '').trim().toLowerCase()}__${(it.notes || '').trim().toLowerCase()}`
+      const existing = map.get(key)
+      if (existing) {
+        existing.quantity += Number(it.quantity || 1)
+      } else {
+        map.set(key, {
+          name: it.name || 'Item sem nome',
+          quantity: Number(it.quantity || 1),
+          notes: it.notes ? String(it.notes).trim() : undefined,
+        })
+      }
+    }
+    return Array.from(map.values())
+  }, [order.items])
 
   const isPending = order.status === 'pending'
   const isPreparing = order.status === 'preparing'
   const isReady = order.status === 'ready'
   const isDelivered = order.status === 'delivered'
 
-  const getElapsedTime = (createdStr: string) => {
-    if (!createdStr) return '0 min'
-    const created = new Date(createdStr)
-    const diffMin = Math.max(0, Math.floor((Date.now() - created.getTime()) / 60000))
-    return `${diffMin} min`
-  }
-
-  const getElapsedNumber = (createdStr: string) => {
-    if (!createdStr) return 0
-    const created = new Date(createdStr)
-    return Math.max(0, Math.floor((Date.now() - created.getTime()) / 60000))
-  }
-
-  const elapsedMins = getElapsedNumber(order.created)
+  // Tick compartilhado: cronômetro anda sozinho, parse de data à prova de Safari
+  const now = useNowTick(30_000)
+  const elapsedMins = elapsedMinutes(order.created, now)
   const isDelayed = (isPending || isPreparing) && elapsedMins >= 15
   const isWarning = (isPending || isPreparing) && elapsedMins >= 8 && !isDelayed
 
@@ -99,7 +108,7 @@ function BarKanbanCard({
       draggable
       onDragStart={(e) => onDragStart?.(e, order.id)}
       onDragEnd={onDragEnd}
-      className={`group relative rounded-2xl border-2 transition-all select-none shadow-sm hover:shadow-md cursor-grab active:cursor-grabbing bg-card flex flex-col justify-between ${
+      className={`group relative rounded-2xl border-2 transition-all select-none shadow-sm hover:shadow-md cursor-grab active:cursor-grabbing bg-card flex flex-col justify-between overflow-hidden ${
         isDragging ? 'opacity-40 scale-95 ring-4 ring-indigo-500' : 'opacity-100'
       } ${
         isPending
@@ -114,16 +123,16 @@ function BarKanbanCard({
       <div>
         {/* Card Header with Table & Time */}
         <div className="p-3.5 sm:p-4 pb-3 border-b bg-muted/30 rounded-t-2xl flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <span
               title="Toque ou arraste para mover"
-              className="text-muted-foreground/50 hover:text-muted-foreground p-1 cursor-grab active:cursor-grabbing -ml-1 touch-none"
+              className="text-muted-foreground/50 hover:text-muted-foreground p-1 cursor-grab active:cursor-grabbing -ml-1 touch-none shrink-0"
             >
               <GripVertical className="h-5 w-5" />
             </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-black text-lg sm:text-xl md:text-2xl text-foreground tracking-tight">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <span className="font-black text-lg sm:text-xl md:text-2xl text-foreground tracking-tight whitespace-nowrap min-w-0 truncate">
                   Mesa {order.table_number || '01'}
                 </span>
                 <StatusBadge
@@ -145,36 +154,37 @@ function BarKanbanCard({
           <div
             className={`flex items-center gap-1.5 text-xs sm:text-sm font-mono font-black px-2.5 py-1 rounded-xl border shadow-xs shrink-0 ${
               isDelayed
-                ? 'bg-rose-500 text-white border-rose-600 shadow-rose-500/30 animate-pulse'
+                ? 'bg-rose-500 text-white border-rose-600 shadow-rose-500/30 animate-pulse motion-reduce:animate-none'
                 : isWarning
                   ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950 dark:text-amber-200'
                   : 'bg-background border-border text-foreground'
             }`}
+            title={`Tempo decorrido desde o envio: ${formatDuration(elapsedMins)}`}
           >
             <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
-            <span>{getElapsedTime(order.created)}</span>
+            <span className="whitespace-nowrap">{formatDuration(elapsedMins)}</span>
           </div>
         </div>
 
         {/* Order Items */}
         <div className="p-3.5 sm:p-4 space-y-2.5">
-          {itemsList.map((it: any, idx: number) => (
+          {groupedItems.map((it, idx) => (
             <div
               key={idx}
               className="p-2.5 sm:p-3 rounded-xl bg-muted/40 border border-border/60 text-xs sm:text-sm space-y-1.5"
             >
-              <div className="flex items-baseline justify-between font-bold text-foreground">
-                <span className="text-sm sm:text-base leading-snug">
+              <div className="flex items-baseline font-bold text-foreground min-w-0">
+                <span className="text-sm sm:text-base leading-snug min-w-0">
                   <span className="inline-block min-w-[28px] font-mono text-indigo-700 dark:text-indigo-400 mr-1.5 font-black text-base sm:text-lg">
                     {it.quantity || 1}x
                   </span>
-                  {it.name}
+                  <span className="break-words">{it.name}</span>
                 </span>
               </div>
               {it.notes && (
                 <div className="text-xs sm:text-sm font-black text-rose-700 dark:text-rose-300 bg-rose-500/15 border border-rose-500/30 px-2.5 py-1.5 rounded-lg flex items-start gap-1.5">
                   <span className="shrink-0 text-base leading-none">⚠️</span>
-                  <span>Obs: {it.notes}</span>
+                  <span className="break-words">Obs: {it.notes}</span>
                 </div>
               )}
             </div>
@@ -325,20 +335,20 @@ function BarKanbanColumn({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`flex flex-col rounded-2xl border-2 transition-all bg-muted/20 min-w-[290px] sm:min-w-[320px] md:min-w-[340px] flex-1 max-w-full snap-center shrink-0 lg:shrink ${borderAccent} ${
-        isDragOver ? 'ring-4 ring-primary ring-offset-2 bg-primary/10 scale-[1.01]' : ''
+      className={`flex w-[85vw] max-w-[340px] sm:w-[320px] md:w-[340px] lg:w-auto lg:max-w-none lg:min-w-0 lg:flex-1 flex-col rounded-2xl border-2 transition-all bg-muted/20 snap-start shrink-0 overflow-hidden ${borderAccent} ${
+        isDragOver ? 'ring-4 ring-primary ring-offset-2 bg-primary/10' : ''
       }`}
     >
       {/* Column Header — Sticky on Scroll */}
       <div
         className={`sticky top-0 z-10 p-3.5 sm:p-4 border-b rounded-t-2xl backdrop-blur-md flex items-center justify-between shadow-2xs ${headerBg}`}
       >
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-background shadow-xs text-foreground">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-xl bg-background shadow-xs text-foreground shrink-0">
             <IconComp className="h-5 w-5" />
           </div>
-          <div>
-            <h3 className="font-black text-sm sm:text-base md:text-lg tracking-tight text-foreground">
+          <div className="min-w-0">
+            <h3 className="font-black text-sm sm:text-base md:text-lg tracking-tight text-foreground truncate">
               {title}
             </h3>
           </div>
@@ -352,7 +362,7 @@ function BarKanbanColumn({
       </div>
 
       {/* Orders Scrollable List */}
-      <div className="p-3 sm:p-3.5 space-y-3.5 flex-1 overflow-y-auto max-h-[calc(100vh-270px)] min-h-[300px] touch-pan-y">
+      <div className="p-3 sm:p-3.5 space-y-3.5 flex-1 overflow-y-auto max-h-[calc(100dvh-270px)] min-h-[300px] touch-pan-y">
         {orders.length === 0 ? (
           <div className="h-full min-h-[220px] flex flex-col items-center justify-center text-center p-6 text-muted-foreground border-2 border-dashed border-border/60 rounded-xl bg-background/50">
             <Layers className="h-10 w-10 text-muted-foreground/30 mb-2" />
@@ -499,8 +509,8 @@ export default function BarDashboard() {
 
   // FIFO strict ordering: compare created timestamp ascending (oldest order first)
   const fifoSort = (a: BarOrder, b: BarOrder) => {
-    const timeA = a.created ? new Date(a.created).getTime() : 0
-    const timeB = b.created ? new Date(b.created).getTime() : 0
+    const timeA = parsePbDate(a.created)?.getTime() ?? 0
+    const timeB = parsePbDate(b.created)?.getTime() ?? 0
     return timeA - timeB
   }
 
@@ -659,8 +669,8 @@ export default function BarDashboard() {
         </Card>
       ) : viewMode === 'kanban' ? (
         /* Tablet & Desktop Optimized Bar Kanban Board with 4 Columns and Touch-Snap */
-        <div className="w-full overflow-x-auto pb-6 pt-1 snap-x snap-mandatory touch-pan-x no-scrollbar -mx-2 px-2 sm:mx-0 sm:px-0">
-          <div className="flex gap-4 min-w-full lg:min-w-0 items-start">
+        <div className="w-full overflow-x-auto pb-6 pt-1 snap-x snap-proximity touch-pan-x no-scrollbar -mx-2 px-2 sm:mx-0 sm:px-0">
+          <div className="flex gap-4 items-start w-max lg:w-full">
             {/* Column 1: Pendentes / Bar */}
             <BarKanbanColumn
               id="pending"

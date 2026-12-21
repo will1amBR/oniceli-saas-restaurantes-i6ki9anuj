@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import type { KitchenOrder } from '@/services/kitchen-orders'
+import { parsePbDate } from '@/lib/time'
 
 export interface KitchenMetrics {
   avgPrepTimeMinutes: number | null
@@ -20,7 +21,10 @@ export interface KitchenMetrics {
  * Calculates kitchen metrics including average preparation time,
  * queue load, oldest pending order elapsed minutes, and kitchen status (traffic light).
  */
-export function calculateKitchenMetrics(orders: KitchenOrder[]): KitchenMetrics {
+export function calculateKitchenMetrics(
+  orders: KitchenOrder[],
+  now: number = Date.now(),
+): KitchenMetrics {
   const pending = orders.filter((o) => o.status === 'pending')
   const preparing = orders.filter((o) => o.status === 'preparing')
   const ready = orders.filter((o) => o.status === 'ready')
@@ -35,9 +39,11 @@ export function calculateKitchenMetrics(orders: KitchenOrder[]): KitchenMetrics 
   const prepDurations: number[] = []
   readyOrDelivered.forEach((o) => {
     if (o.created && o.updated) {
-      const start = new Date(o.created).getTime()
-      const end = new Date(o.updated).getTime()
-      const diffMin = Math.round((end - start) / 60000)
+      const start = parsePbDate(o.created)
+      const end = parsePbDate(o.updated)
+      if (!start || !end) return
+      const diffMin = Math.round((end.getTime() - start.getTime()) / 60000)
+      // 0–4h é uma janela razoável de preparo; fora disso o dado está corrompido
       if (diffMin >= 0 && diffMin <= 240) {
         prepDurations.push(diffMin)
       }
@@ -53,9 +59,9 @@ export function calculateKitchenMetrics(orders: KitchenOrder[]): KitchenMetrics 
   let oldestPendingMinutes: number | null = null
   if (pending.length > 0) {
     const oldestTimestamp = Math.min(
-      ...pending.map((o) => (o.created ? new Date(o.created).getTime() : Date.now())),
+      ...pending.map((o) => parsePbDate(o.created)?.getTime() ?? now),
     )
-    oldestPendingMinutes = Math.max(0, Math.floor((Date.now() - oldestTimestamp) / 60000))
+    oldestPendingMinutes = Math.max(0, Math.floor((now - oldestTimestamp) / 60000))
   }
 
   // Calculate overall average waiting time of currently active orders
@@ -63,8 +69,8 @@ export function calculateKitchenMetrics(orders: KitchenOrder[]): KitchenMetrics 
   let avgWaitTimeMinutes: number | null = null
   if (activeOrders.length > 0) {
     const totalMins = activeOrders.reduce((acc, o) => {
-      const start = o.created ? new Date(o.created).getTime() : Date.now()
-      return acc + Math.max(0, Math.floor((Date.now() - start) / 60000))
+      const start = parsePbDate(o.created)?.getTime() ?? now
+      return acc + Math.max(0, Math.floor((now - start) / 60000))
     }, 0)
     avgWaitTimeMinutes = Math.round(totalMins / activeOrders.length)
   } else if (avgPrepTimeMinutes !== null) {

@@ -18,6 +18,8 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { StatusBadge } from '@/components/status-badge'
+import { elapsedMinutes, formatDuration } from '@/lib/time'
+import { useNowTick } from '@/hooks/use-now-tick'
 import type { KitchenOrder, KitchenOrderItem, KitchenOrderStatus } from '@/services/kitchen-orders'
 
 interface KitchenKanbanCardProps {
@@ -84,20 +86,9 @@ export function KitchenKanbanCard({
     }
   }
 
-  const getElapsedTime = (createdStr: string) => {
-    if (!createdStr) return '0 min'
-    const created = new Date(createdStr)
-    const diffMin = Math.max(0, Math.floor((Date.now() - created.getTime()) / 60000))
-    return `${diffMin} min`
-  }
-
-  const getElapsedNumber = (createdStr: string) => {
-    if (!createdStr) return 0
-    const created = new Date(createdStr)
-    return Math.max(0, Math.floor((Date.now() - created.getTime()) / 60000))
-  }
-
-  const elapsedMins = getElapsedNumber(order.created)
+  // Tick compartilhado: re-renderiza a cada 30s para o cronômetro andar sozinho
+  const now = useNowTick(30_000)
+  const elapsedMins = elapsedMinutes(order.created, now)
   const isDelayed = (isPending || isPreparing) && elapsedMins >= 20
   const isWarning = (isPending || isPreparing) && elapsedMins >= 12 && !isDelayed
 
@@ -120,7 +111,7 @@ export function KitchenKanbanCard({
       draggable
       onDragStart={(e) => onDragStart?.(e, order.id)}
       onDragEnd={onDragEnd}
-      className={`group relative rounded-2xl border-2 transition-all duration-150 select-none shadow-sm hover:shadow-md cursor-grab active:cursor-grabbing bg-card flex flex-col justify-between ${
+      className={`group relative rounded-2xl border-2 transition-all duration-150 select-none shadow-sm hover:shadow-md cursor-grab active:cursor-grabbing bg-card flex flex-col justify-between overflow-hidden ${
         isDragging ? 'opacity-40 scale-95 ring-4 ring-amber-500' : 'opacity-100'
       } ${isUpdating ? 'animate-pulse pointer-events-none opacity-80' : ''} ${
         isPending
@@ -145,30 +136,30 @@ export function KitchenKanbanCard({
                   : 'bg-muted/40'
           }`}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <span
               title="Toque ou arraste para mover de coluna"
-              className="text-muted-foreground/60 hover:text-foreground p-1 cursor-grab active:cursor-grabbing -ml-1 touch-none rounded-lg hover:bg-background/60"
+              className="text-muted-foreground/60 hover:text-foreground p-1 cursor-grab active:cursor-grabbing -ml-1 touch-none rounded-lg hover:bg-background/60 shrink-0"
             >
               <GripVertical className="h-5 w-5" />
             </span>
 
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               {/* Mesa Gigante e Marcante para visualização a 2 metros de distância */}
-              <div className="flex items-baseline gap-2 flex-wrap">
-                <span className="font-black text-2xl sm:text-3xl tracking-tight text-foreground drop-shadow-2xs">
+              <div className="flex items-baseline gap-2 flex-wrap min-w-0">
+                <span className="font-black text-2xl sm:text-3xl tracking-tight text-foreground drop-shadow-2xs whitespace-nowrap min-w-0 truncate">
                   MESA {order.table_number || '01'}
                 </span>
                 <Badge
                   variant="outline"
-                  className="font-mono text-[10px] font-bold px-1.5 py-0 bg-background/80"
+                  className="font-mono text-[10px] font-bold px-1.5 py-0 bg-background/80 shrink-0"
                 >
                   {totalQuantity} {totalQuantity === 1 ? 'item' : 'itens'}
                 </Badge>
               </div>
 
               {order.customer_name ? (
-                <p className="text-xs sm:text-sm font-semibold text-muted-foreground flex items-center gap-1 mt-0.5 truncate max-w-[200px]">
+                <p className="text-xs sm:text-sm font-semibold text-muted-foreground flex items-center gap-1 mt-0.5 min-w-0">
                   <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground/80" />
                   <span className="truncate">{order.customer_name}</span>
                 </p>
@@ -180,15 +171,15 @@ export function KitchenKanbanCard({
           <div
             className={`flex items-center gap-1.5 text-xs sm:text-sm font-mono font-black px-2.5 py-1.5 rounded-xl border shadow-xs shrink-0 ${
               isDelayed
-                ? 'bg-rose-500 text-white border-rose-600 shadow-rose-500/30 animate-pulse'
+                ? 'bg-rose-500 text-white border-rose-600 shadow-rose-500/30 animate-pulse motion-reduce:animate-none'
                 : isWarning
                   ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950 dark:text-amber-200'
                   : 'bg-background border-border text-foreground'
             }`}
-            title={`Tempo decorrido desde o envio: ${getElapsedTime(order.created)}`}
+            title={`Tempo decorrido desde o envio: ${formatDuration(elapsedMins)}`}
           >
             <Clock className="h-4 w-4 shrink-0" />
-            <span>{getElapsedTime(order.created)}</span>
+            <span className="whitespace-nowrap">{formatDuration(elapsedMins)}</span>
           </div>
         </div>
 
@@ -377,20 +368,20 @@ export function KitchenKanbanColumn({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`flex flex-col rounded-2xl border-2 transition-all bg-muted/20 min-w-[290px] sm:min-w-[320px] md:min-w-[340px] flex-1 max-w-full snap-center shrink-0 lg:shrink ${borderAccent} ${
-        isDragOver ? 'ring-4 ring-primary ring-offset-2 bg-primary/10 scale-[1.01]' : ''
+      className={`flex w-[85vw] max-w-[340px] sm:w-[320px] md:w-[340px] lg:w-auto lg:max-w-none lg:min-w-0 lg:flex-1 flex-col rounded-2xl border-2 transition-all bg-muted/20 snap-start shrink-0 overflow-hidden ${borderAccent} ${
+        isDragOver ? 'ring-4 ring-primary ring-offset-2 bg-primary/10' : ''
       }`}
     >
       {/* Column Header — Sticky on Scroll */}
       <div
         className={`sticky top-0 z-10 p-3.5 sm:p-4 border-b rounded-t-2xl backdrop-blur-md flex items-center justify-between shadow-2xs ${headerBg}`}
       >
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-background shadow-xs text-foreground">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-xl bg-background shadow-xs text-foreground shrink-0">
             <IconComp className="h-5 w-5" />
           </div>
-          <div>
-            <h3 className="font-black text-sm sm:text-base md:text-lg tracking-tight text-foreground">
+          <div className="min-w-0">
+            <h3 className="font-black text-sm sm:text-base md:text-lg tracking-tight text-foreground truncate">
               {title}
             </h3>
           </div>
@@ -404,7 +395,7 @@ export function KitchenKanbanColumn({
       </div>
 
       {/* Orders Scrollable List */}
-      <div className="p-3 sm:p-3.5 space-y-3.5 flex-1 overflow-y-auto max-h-[calc(100vh-270px)] min-h-[300px] touch-pan-y">
+      <div className="p-3 sm:p-3.5 space-y-3.5 flex-1 overflow-y-auto max-h-[calc(100dvh-270px)] min-h-[300px] touch-pan-y">
         {orders.length === 0 ? (
           <div className="h-full min-h-[220px] flex flex-col items-center justify-center text-center p-6 text-muted-foreground border-2 border-dashed border-border/60 rounded-xl bg-background/50">
             <Layers className="h-10 w-10 text-muted-foreground/30 mb-2" />
