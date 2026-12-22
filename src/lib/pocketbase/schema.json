@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T23:01:43.516Z",
+  "generatedAt": "2026-12-21T23:19:16.280Z",
   "collections": [
     {
       "name": "users",
@@ -29,21 +29,33 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "role",
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["restaurant", "supplier", "kitchen", "waiter", "bar", "bpo"]
+          "selectValues": [
+            "restaurant",
+            "supplier",
+            "kitchen",
+            "waiter",
+            "bar",
+            "bpo"
+          ]
         },
         {
           "name": "restaurant_id",
@@ -135,21 +147,29 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["active", "inactive"]
+          "selectValues": [
+            "active",
+            "inactive"
+          ]
         },
         {
           "name": "created",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "user_id",
@@ -240,14 +260,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "user_id",
@@ -333,7 +358,12 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["healthy", "warning", "critical", "expired"]
+          "selectValues": [
+            "healthy",
+            "warning",
+            "critical",
+            "expired"
+          ]
         },
         {
           "name": "embedding",
@@ -348,14 +378,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "user_id",
@@ -436,14 +471,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "user_id",
@@ -499,14 +539,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "user_id",
@@ -577,14 +622,25 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["critical", "warning", "info", "success"]
+          "selectValues": [
+            "critical",
+            "warning",
+            "info",
+            "success"
+          ]
         },
         {
           "name": "channel",
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["internal", "push", "sms", "email", "whatsapp"]
+          "selectValues": [
+            "internal",
+            "push",
+            "sms",
+            "email",
+            "whatsapp"
+          ]
         },
         {
           "name": "read",
@@ -597,17 +653,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE INDEX idx_notifications_user ON notifications (user_id)"]
+      "indexes": [
+        "CREATE INDEX idx_notifications_user ON notifications (user_id)"
+      ]
     },
     {
       "name": "orders",
@@ -651,28 +714,43 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["pending", "processing", "shipped", "delivered", "cancelled"]
+          "selectValues": [
+            "pending",
+            "processing",
+            "shipped",
+            "delivered",
+            "cancelled"
+          ]
         },
         {
           "name": "created",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "payment_method",
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["pix", "card", "installments"]
+          "selectValues": [
+            "pix",
+            "card",
+            "installments"
+          ]
         },
         {
           "name": "payment_terms",
@@ -747,7 +825,13 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["pending", "preparing", "ready", "delivered", "cancelled"]
+          "selectValues": [
+            "pending",
+            "preparing",
+            "ready",
+            "delivered",
+            "cancelled"
+          ]
         },
         {
           "name": "total_amount",
@@ -772,14 +856,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -836,7 +925,13 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["pending", "preparing", "ready", "delivered", "cancelled"]
+          "selectValues": [
+            "pending",
+            "preparing",
+            "ready",
+            "delivered",
+            "cancelled"
+          ]
         },
         {
           "name": "total_amount",
@@ -861,14 +956,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -966,21 +1066,31 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["active", "goal_reached", "ordered", "closed"]
+          "selectValues": [
+            "active",
+            "goal_reached",
+            "ordered",
+            "closed"
+          ]
         },
         {
           "name": "created",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -1049,7 +1159,12 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["joined", "confirmed", "delivered", "cancelled"]
+          "selectValues": [
+            "joined",
+            "confirmed",
+            "delivered",
+            "cancelled"
+          ]
         },
         {
           "name": "notes",
@@ -1062,14 +1177,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -1126,7 +1246,12 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["active", "trial", "paused", "cancelled"]
+          "selectValues": [
+            "active",
+            "trial",
+            "paused",
+            "cancelled"
+          ]
         },
         {
           "name": "contact_person",
@@ -1175,14 +1300,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -1257,21 +1387,30 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["draft", "confirmed", "reconciled"]
+          "selectValues": [
+            "draft",
+            "confirmed",
+            "reconciled"
+          ]
         },
         {
           "name": "created",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
