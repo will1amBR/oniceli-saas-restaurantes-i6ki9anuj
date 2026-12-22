@@ -30,15 +30,7 @@ import BpoDashboard from './pages/BpoDashboard'
 import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
 import { BrandSplash } from '@/components/brand-splash'
-
-function PWARegister() {
-  useEffect(() => {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {})
-    }
-  }, [])
-  return null
-}
+import { registerServiceWorker } from '@/lib/pwa'
 
 function AuthRedirect() {
   const { isAuthenticated, loading, user } = useAuth()
@@ -73,7 +65,6 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <PWARegister />
           <Routes>
             <Route path="/" element={<AuthRedirect />} />
             <Route path="/landing" element={<Landing />} />
