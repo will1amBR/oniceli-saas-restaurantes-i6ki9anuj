@@ -33,6 +33,7 @@ import { KitchenKanbanColumn, KitchenKanbanCard } from '@/components/kitchen-kan
 import { useKitchenMetrics } from '@/hooks/use-kitchen-metrics'
 import { DailyConsumptionClosing } from '@/components/daily-consumption-closing'
 import { parsePbDate } from '@/lib/time'
+import { InstallPwaBanner } from '@/components/install-pwa-banner'
 
 export default function KitchenDashboard() {
   const { toast } = useToast()
@@ -273,6 +274,9 @@ export default function KitchenDashboard() {
 
       {/* Real-time Kitchen Metrics Bar & Traffic Light */}
       <KitchenMetricsBar metrics={metrics} />
+
+      {/* Banner PWA "Instalar app" (Android prompt nativo / iOS instruções) */}
+      <InstallPwaBanner />
 
       {/* Banner Atalho de Fechamento de Consumo para Cozinheiros */}
       <div className="rounded-2xl border p-3 sm:p-4 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border-amber-500/30 flex flex-wrap items-center justify-between gap-3 shadow-2xs">

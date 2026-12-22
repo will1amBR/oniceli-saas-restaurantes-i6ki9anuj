@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { InstallPwaBanner } from '@/components/install-pwa-banner'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
@@ -834,6 +835,9 @@ export default function DigitalMenu() {
           </div>
         )}
       </main>
+
+      {/* Banner PWA "Instalar app" flutuante (Android prompt nativo / iOS instruções) */}
+      <InstallPwaBanner variant="floating" className="bottom-20" />
 
       {/* Floating Tray / Cart Pill Button (Bottom Mobile-First) */}
       {totalCartCount > 0 && (

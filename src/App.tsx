@@ -58,193 +58,204 @@ function AuthRedirect() {
   return <Landing />
 }
 
-const App = () => (
-  <BrowserRouter>
-    <AuthProvider>
-      <RoleProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <Routes>
-            <Route path="/" element={<AuthRedirect />} />
-            <Route path="/landing" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/cardapio" element={<DigitalMenu />} />
-            <Route path="/onboarding" element={<Onboarding />} />
-            <Route
-              element={
-                <ProtectedRoute>
-                  <Layout />
-                </ProtectedRoute>
-              }
-            >
+const App = () => {
+  // Registra o service worker (produção apenas — a própria lib faz a guarda).
+  registerServiceWorker()
+
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <RoleProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <Routes>
+              <Route path="/" element={<AuthRedirect />} />
+              <Route path="/landing" element={<Landing />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/cardapio" element={<DigitalMenu />} />
+              <Route path="/onboarding" element={<Onboarding />} />
               <Route
-                path="/dashboard"
                 element={
-                  <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
-                    <Index />
+                  <ProtectedRoute>
+                    <Layout />
                   </ProtectedRoute>
                 }
-              />
-              <Route
-                path="/cardapios"
-                element={
-                  <ProtectedRoute requiredRole={['restaurant', 'kitchen', 'bar', 'waiter', 'bpo']}>
-                    <Menu />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/cardapio-gestao"
-                element={
-                  <ProtectedRoute requiredRole={['restaurant', 'kitchen', 'bar', 'waiter', 'bpo']}>
-                    <Menu />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/estoque"
-                element={
-                  <ProtectedRoute requiredRole={['restaurant', 'kitchen', 'bar', 'bpo']}>
-                    <Inventory />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/receitas"
-                element={
-                  <ProtectedRoute requiredRole={['restaurant', 'kitchen', 'bar', 'bpo']}>
-                    <Recipes />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/vendas"
-                element={
-                  <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
-                    <Sales />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/compras"
-                element={
-                  <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
-                    <Purchases />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/fornecedores"
-                element={
-                  <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
-                    <Suppliers />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/financeiro"
-                element={
-                  <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
-                    <Financial />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/usuarios"
-                element={
-                  <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
-                    <Users />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/configuracoes"
-                element={
-                  <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
-                    <Settings />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/cozinha"
-                element={
-                  <ProtectedRoute requiredRole={['kitchen', 'restaurant', 'waiter', 'bpo']}>
-                    <KitchenDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/bar"
-                element={
-                  <ProtectedRoute requiredRole={['bar', 'restaurant', 'waiter', 'bpo']}>
-                    <BarDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/garcom"
-                element={
-                  <ProtectedRoute requiredRole={['waiter', 'restaurant', 'kitchen', 'bar', 'bpo']}>
-                    <WaiterDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/supplier/dashboard"
-                element={
-                  <ProtectedRoute requiredRole="supplier">
-                    <SupplierDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/supplier/pedidos"
-                element={
-                  <ProtectedRoute requiredRole="supplier">
-                    <SupplierOrders />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/supplier/clientes"
-                element={
-                  <ProtectedRoute requiredRole="supplier">
-                    <SupplierClients />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/bpo/dashboard"
-                element={
-                  <ProtectedRoute requiredRole="bpo">
-                    <BpoDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/bpo/clientes"
-                element={
-                  <ProtectedRoute requiredRole="bpo">
-                    <BpoDashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/bpo/recompra"
-                element={
-                  <ProtectedRoute requiredRole="bpo">
-                    <BpoDashboard />
-                  </ProtectedRoute>
-                }
-              />
-            </Route>
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </TooltipProvider>
-      </RoleProvider>
-    </AuthProvider>
-  </BrowserRouter>
-)
+              >
+                <Route
+                  path="/dashboard"
+                  element={
+                    <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
+                      <Index />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/cardapios"
+                  element={
+                    <ProtectedRoute
+                      requiredRole={['restaurant', 'kitchen', 'bar', 'waiter', 'bpo']}
+                    >
+                      <Menu />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/cardapio-gestao"
+                  element={
+                    <ProtectedRoute
+                      requiredRole={['restaurant', 'kitchen', 'bar', 'waiter', 'bpo']}
+                    >
+                      <Menu />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/estoque"
+                  element={
+                    <ProtectedRoute requiredRole={['restaurant', 'kitchen', 'bar', 'bpo']}>
+                      <Inventory />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/receitas"
+                  element={
+                    <ProtectedRoute requiredRole={['restaurant', 'kitchen', 'bar', 'bpo']}>
+                      <Recipes />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/vendas"
+                  element={
+                    <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
+                      <Sales />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/compras"
+                  element={
+                    <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
+                      <Purchases />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/fornecedores"
+                  element={
+                    <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
+                      <Suppliers />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/financeiro"
+                  element={
+                    <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
+                      <Financial />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/usuarios"
+                  element={
+                    <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
+                      <Users />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/configuracoes"
+                  element={
+                    <ProtectedRoute requiredRole={['restaurant', 'bpo']}>
+                      <Settings />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/cozinha"
+                  element={
+                    <ProtectedRoute requiredRole={['kitchen', 'restaurant', 'waiter', 'bpo']}>
+                      <KitchenDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/bar"
+                  element={
+                    <ProtectedRoute requiredRole={['bar', 'restaurant', 'waiter', 'bpo']}>
+                      <BarDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/garcom"
+                  element={
+                    <ProtectedRoute
+                      requiredRole={['waiter', 'restaurant', 'kitchen', 'bar', 'bpo']}
+                    >
+                      <WaiterDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/supplier/dashboard"
+                  element={
+                    <ProtectedRoute requiredRole="supplier">
+                      <SupplierDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/supplier/pedidos"
+                  element={
+                    <ProtectedRoute requiredRole="supplier">
+                      <SupplierOrders />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/supplier/clientes"
+                  element={
+                    <ProtectedRoute requiredRole="supplier">
+                      <SupplierClients />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/bpo/dashboard"
+                  element={
+                    <ProtectedRoute requiredRole="bpo">
+                      <BpoDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/bpo/clientes"
+                  element={
+                    <ProtectedRoute requiredRole="bpo">
+                      <BpoDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/bpo/recompra"
+                  element={
+                    <ProtectedRoute requiredRole="bpo">
+                      <BpoDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+              </Route>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </TooltipProvider>
+        </RoleProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  )
+}
 
 export default App

@@ -43,6 +43,7 @@ import { StatusBadge } from '@/components/status-badge'
 import { DoseReportPanel } from '@/components/dose-report-panel'
 import { elapsedMinutes, formatDuration, parsePbDate } from '@/lib/time'
 import { useNowTick } from '@/hooks/use-now-tick'
+import { InstallPwaBanner } from '@/components/install-pwa-banner'
 
 // Bar Kanban Card Component optimized for touch tablets
 interface BarKanbanCardProps {
@@ -639,6 +640,9 @@ export default function BarDashboard() {
           </div>
         )}
       </div>
+
+      {/* Banner PWA "Instalar app" (Android prompt nativo / iOS instruções) */}
+      <InstallPwaBanner />
 
       {/* Dose report expander */}
       {showDoseReport && (

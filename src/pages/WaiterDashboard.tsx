@@ -29,6 +29,7 @@ import { getErrorMessage } from '@/lib/pocketbase/errors'
 import { StatusBadge } from '@/components/status-badge'
 import { ErrorState } from '@/components/error-state'
 import { TableSkeleton } from '@/components/loading-skeletons'
+import { InstallPwaBanner } from '@/components/install-pwa-banner'
 import { KitchenMetricsBar } from '@/components/kitchen-metrics-bar'
 import { useKitchenMetrics } from '@/hooks/use-kitchen-metrics'
 import { getInventory, type InventoryItem } from '@/services/inventory'
@@ -359,6 +360,9 @@ export default function WaiterDashboard() {
 
       {/* Real-time Kitchen Status Panel for Waiters (Tempo médio + Fila + Semáforo) */}
       <KitchenMetricsBar metrics={kitchenMetrics} compact={true} />
+
+      {/* Banner PWA "Instalar app" (Android prompt nativo / iOS instruções) */}
+      <InstallPwaBanner />
 
       {/* Sugestão do chef: pratos com ingrediente perto de vencer */}
       {chefSuggestions.length > 0 && (
